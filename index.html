@@ -35,6 +35,7 @@
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html {
+      height: 100%;
       background: var(--bg);
     }
     html, body {
@@ -47,9 +48,10 @@
     }
     body {
       position: fixed;
-      inset: 0;
-      height: 100vh;
-      height: 100lvh;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
       overflow: hidden;
       display: flex;
       flex-direction: column;
