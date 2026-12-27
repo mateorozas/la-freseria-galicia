@@ -2,15 +2,136 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#2e1116" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#1e1114" media="(prefers-color-scheme: dark)" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="La Fresería" />
   <title>La Fresería Galicia · Gestión de Ventas</title>
+  <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/webp" href="logo.webp" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
   <style>
-    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #1f2937; }
-    iframe { width: 100%; height: 100%; border: none; display: block; }
+    :root {
+      --bg: #f4f3ef;
+      --ink: #141413;
+      --muted: #62605b;
+      --bar: #2e1116;
+      --accent: #c42b3b;
+      --track: rgba(20, 20, 19, 0.12);
+      --font-sans: "Futura", "Futura PT", "Futura LT", "Century Gothic", system-ui, sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #111110;
+        --ink: #ecebe6;
+        --muted: #9b9890;
+        --bar: #1e1114;
+        --accent: #c9626c;
+        --track: rgba(236, 235, 230, 0.14);
+      }
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+    }
+    iframe {
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      border: none;
+      display: block;
+      background: var(--bg);
+    }
+    #app-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      background: var(--bg);
+      border-top: 3px solid var(--bar);
+      padding: 24px;
+      text-align: center;
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 180ms ease-out, visibility 180ms ease-out;
+    }
+    #app-splash.is-ready {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .splash-logo {
+      max-height: 76px;
+      width: auto;
+      display: block;
+      background: #f4f3ef;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(20, 20, 19, 0.1);
+    }
+    .splash-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .splash-track {
+      width: 168px;
+      height: 2px;
+      background: var(--track);
+      overflow: hidden;
+      border-radius: 2px;
+    }
+    .splash-bar {
+      width: 45%;
+      height: 100%;
+      background: var(--accent);
+      transform: translateX(-100%);
+      animation: splashSlide 1050ms cubic-bezier(0.32, 0.72, 0, 1) infinite;
+    }
+    @keyframes splashSlide {
+      from { transform: translateX(-100%); }
+      to { transform: translateX(240%); }
+    }
   </style>
 </head>
 <body>
-  <iframe src="https://script.google.com/macros/s/AKfycbyBtS7Xw8buL7gq2zhnujzs1kNssK22QHyyRg3LI8EDPPGN7SODDhUYYb4eECo_xuhKDA/exec" allowfullscreen></iframe>
+  <div id="app-splash" aria-hidden="true">
+    <img class="splash-logo" src="logo.webp" alt="La Fresería Galicia" />
+    <div class="splash-title">La Fresería Galicia</div>
+    <div class="splash-track"><div class="splash-bar"></div></div>
+  </div>
+  <iframe id="app-frame" title="La Fresería Galicia · Gestión de Ventas" src="https://script.google.com/macros/s/AKfycbyBtS7Xw8buL7gq2zhnujzs1kNssK22QHyyRg3LI8EDPPGN7SODDhUYYb4eECo_xuhKDA/exec" allowfullscreen></iframe>
+  <script>
+    (function () {
+      var splash = document.getElementById("app-splash");
+      var frame = document.getElementById("app-frame");
+      var done = false;
+      function hideSplash() {
+        if (done) return;
+        done = true;
+        splash.classList.add("is-ready");
+      }
+      frame.addEventListener("load", hideSplash);
+      window.setTimeout(hideSplash, 4500);
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", function () {
+          navigator.serviceWorker.register("./sw.js").catch(function () {});
+        });
+      }
+    })();
+  </script>
 </body>
 </html>
